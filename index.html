@@ -24,6 +24,7 @@
             overflow: hidden;
         }
 
+        /* Floating Hearts */
         .heart {
             position: absolute;
             color: var(--primary);
@@ -63,7 +64,7 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            transition: 0.5s;
+            z-index: 1;
         }
 
         h1 { font-size: 1.8rem; margin-bottom: 1rem; line-height: 1.2; }
@@ -74,7 +75,6 @@
             gap: 1rem;
             justify-content: center;
             position: relative;
-            margin-top: 10px;
         }
 
         button {
@@ -87,26 +87,26 @@
             transition: background 0.3s, transform 0.2s;
         }
 
-        #nextBtn, #yesBtn {
+        #nextBtn1, #nextBtn2, #yesBtn {
             background: var(--primary);
             color: white;
             box-shadow: 0 8px 15px rgba(255, 77, 109, 0.4);
         }
 
-        #noBtn {
+        .run-away {
             background: #222;
             color: #777;
-            /* Changed to fixed when moving, but initial state is relative */
+            z-index: 1000; /* Ensures it stays above everything when moving */
         }
 
         .hidden { display: none !important; }
 
         .success-msg {
-            animation: popIn 0.6s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            animation: popIn 0.8s cubic-bezier(0.17, 0.67, 0.83, 0.67);
         }
 
         @keyframes popIn {
-            0% { transform: scale(0.5); opacity: 0; }
+            0% { transform: scale(0.8); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
     </style>
@@ -129,7 +129,7 @@
             <p>Are you ready for this? <br> (Say yes if you're curious)</p>
             <div class="btn-group">
                 <button id="nextBtn2">Yes, I am</button>
-                <button id="noBtn" class="run-away">No</button>
+                <button class="run-away">No</button>
             </div>
         </div>
 
@@ -138,16 +138,17 @@
             <p>Will you be my Valentine?</p>
             <div class="btn-group">
                 <button id="yesBtn">Yes!</button>
-                <button id="noBtnFinal" class="run-away">No</button>
+                <button class="run-away">No</button>
             </div>
         </div>
 
         <div id="responseSection" class="success-msg hidden">
             <span style="font-size: 2.5rem;">🖤</span>
-            <h2 style="margin-top: 10px;">I knew you'd say yes.</h2>
-            <p style="opacity: 1; font-style: italic;">
-                You just made my entire year, Angie. <br> 
-                I can't wait to be your Valentine. 🖤😘
+            <h2 style="margin-top: 10px; font-weight: 600;">I'm so happy right now.</h2>
+            <p style="opacity: 1; line-height: 1.6; font-size: 1.1rem; font-style: normal;">
+                Honestly, Angie, having you in my life means the world to me. <br><br>
+                I've been so excited to ask you this, and I seriously can't wait for our Valentine's Day. <br><br>
+                Thank you for saying yes. 🖤😘
             </p>
         </div>
     </div>
@@ -155,18 +156,20 @@
     <script>
         const glow = document.querySelector('.bg-glow');
         
-        // Stage Transitions
+        // Stage 1 to 2
         document.getElementById('nextBtn1').addEventListener('click', () => {
             document.getElementById('stage1').classList.add('hidden');
             document.getElementById('stage2').classList.remove('hidden');
         });
 
+        // Stage 2 to 3
         document.getElementById('nextBtn2').addEventListener('click', () => {
             document.getElementById('stage2').classList.add('hidden');
             document.getElementById('stage3').classList.remove('hidden');
             glow.style.opacity = '0.4';
         });
 
+        // Stage 3 to Success
         document.getElementById('yesBtn').addEventListener('click', () => {
             document.getElementById('stage3').classList.add('hidden');
             document.getElementById('responseSection').classList.remove('hidden');
@@ -174,8 +177,9 @@
             glow.style.width = '600px';
         });
 
-        // Runaway Button Logic (For any button with class 'run-away')
+        // Runaway Button Logic
         const moveButton = (btn) => {
+            // Calculate random position within viewport
             const x = Math.random() * (window.innerWidth - btn.offsetWidth);
             const y = Math.random() * (window.innerHeight - btn.offsetHeight);
             
@@ -186,7 +190,7 @@
 
         document.querySelectorAll('.run-away').forEach(btn => {
             btn.addEventListener('mouseover', () => moveButton(btn));
-            btn.addEventListener('click', () => moveButton(btn)); // For mobile
+            btn.addEventListener('click', () => moveButton(btn)); // For mobile touch
         });
 
         // Background Hearts
